@@ -10,14 +10,14 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header><h1><span class="marked">Unduh</span></h1></header>
-<main>
+<main class="hero" style="min-height:100dvh"><div class="wrap">
+  <h1 class="word" aria-label="Unduh"><span aria-hidden="true">Unduh</span><span aria-hidden="true">Unduh</span></h1>
   <form id="ask" method="post" action="/masuk">
     <label class="field" for="sandi">Sandi</label>
-    <div class="row"><input id="sandi" name="sandi" type="password" autocomplete="current-password" required autofocus><button class="btn main">Masuk</button></div>
+    <div class="slab"><input id="sandi" name="sandi" type="password" autocomplete="current-password" required autofocus><button class="btn main">Masuk</button></div>
     <p class="msg" id="salah" role="alert" hidden>Sandinya salah.</p>
   </form>
-</main>
+</div></main>
 <script>document.getElementById("salah").hidden = !location.search.includes("salah")</script>
 </body>
 </html>

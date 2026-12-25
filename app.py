@@ -33,6 +33,7 @@ jobs = {}
 jobs_lock = threading.Lock()
 slots = threading.Semaphore(2)
 login_lock = threading.Lock()
+pictures = threading.Semaphore(2)
 PUBLIC = {"/app.css", "/archivo.woff2", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest"}
 
 
@@ -309,6 +310,51 @@ def peaks(src, points=600):
     return [round(max(levels[i * len(levels) // n:(i + 1) * len(levels) // n]) / top, 3) for i in range(n)]
 
 
+def cached(src, suffix, make):
+    """Gambar dan data gelombang cukup dihitung sekali per file."""
+    s = src.stat()
+    key = hashlib.sha256(src.name.encode()).hexdigest()[:24]
+    f = Config.out / ".gambar" / f"{key}-{s.st_mtime_ns}{suffix}"
+    with pictures:
+        if not f.exists():
+            f.parent.mkdir(exist_ok=True)
+            tmp = f.with_name(f"{uuid.uuid4().hex}{suffix}")
+            try:
+                make(tmp)
+                if not tmp.exists():
+                    raise UserError("Gambarnya gak bisa dibuat.")
+                tmp.replace(f)
+            finally:
+                tmp.unlink(missing_ok=True)
+    return f.read_bytes()
+
+
+def forget_pictures(name):
+    key = hashlib.sha256(name.encode()).hexdigest()[:24]
+    for f in (Config.out / ".gambar").glob(f"{key}-*"):
+        f.unlink(missing_ok=True)
+
+
+def media_length(src):
+    log = subprocess.run([Config.ffmpeg, "-hide_banner", "-nostdin", "-i", str(src)],
+                         capture_output=True, text=True, errors="replace").stderr
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", log)
+    return int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else 0
+
+
+def frames(src, dest, count, width, height):
+    """Ambil beberapa cuplikan yang jaraknya rata, lalu jejerkan ke samping."""
+    length = media_length(src)
+    args, chain = [], ""
+    for i in range(count):
+        args += ["-ss", f"{length * (i + 0.5) / count:.2f}", "-i", str(src)]
+        chain += (f"[{i}:v:0]trim=end_frame=1,scale={width}:{height}:force_original_aspect_ratio=increase,"
+                  f"crop={width}:{height},setsar=1,format=yuvj420p[f{i}];")
+    chain += "".join(f"[f{i}]" for i in range(count)) + (f"hstack={count}[o]" if count > 1 else "null[o]")
+    subprocess.run([Config.ffmpeg, "-loglevel", "error", "-nostdin", "-y", *args, "-filter_complex", chain,
+                    "-map", "[o]", "-frames:v", "1", "-q:v", "4", str(dest)], stderr=subprocess.DEVNULL, timeout=60)
+
+
 def media_path(name):
     p = Config.out / str(name)
     if p.parent != Config.out or p.name != name or name.startswith(".") or not p.is_file() \
@@ -328,13 +374,13 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def reply(self, code, body, ctype="application/json; charset=utf-8", headers=()):
+    def reply(self, code, body, ctype="application/json; charset=utf-8", headers=(), cache="no-store"):
         if not isinstance(body, bytes):
             body = json.dumps(body).encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         for k, v in headers:
             self.send_header(k, v)
@@ -390,7 +436,13 @@ class Handler(BaseHTTPRequestHandler):
                     current = [dict(j) for j in jobs.values()]
                 self.reply(200, [j for j in current if j["state"] != "done"])
             elif path == "/api/peaks":
-                self.reply(200, peaks(media_path(query.get("file", [""])[0])))
+                src = media_path(query.get("file", [""])[0])
+                self.reply(200, cached(src, ".json", lambda f: f.write_text(json.dumps(peaks(src)))))
+            elif path in ("/api/thumb", "/api/strip"):
+                src = media_path(query.get("file", [""])[0])
+                shape = (1, 640, 400) if path == "/api/thumb" else (10, 120, 152)
+                self.reply(200, cached(src, f"-{shape[0]}.jpg", lambda f: frames(src, f, *shape)), "image/jpeg",
+                           cache="private, max-age=604800")
             elif path.startswith("/media/"):
                 self.send_media(media_path(path[len("/media/"):]), "simpan" in query)
             else:
@@ -403,6 +455,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(200, f.read_bytes(), ctype)
         except UserError as e:
             self.reply(404, {"error": str(e)})
+        except subprocess.TimeoutExpired:
+            self.reply(500, {"error": "Kelamaan bikin gambar."})
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True
 
@@ -483,6 +537,7 @@ class Handler(BaseHTTPRequestHandler):
             return new_job(src.name, cut, src, start, end, d["output"])
         if path == "/api/delete":
             media_path(d["file"]).unlink()
+            forget_pictures(d["file"])
             return {"ok": True}
         if path == "/api/dismiss":
             with jobs_lock:
