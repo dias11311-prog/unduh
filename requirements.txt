@@ -1,0 +1,3 @@
+yt-dlp[default]
+deno; platform_system == "Windows" or platform_system == "Darwin" or (platform_system == "Linux" and platform_machine == "x86_64")
+imageio-ffmpeg; platform_system == "Windows" or platform_system == "Darwin" or (platform_system == "Linux" and platform_machine == "x86_64")

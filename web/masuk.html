@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masuk ke Unduh</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><h1><span class="marked">Unduh</span></h1></header>
+<main>
+  <form id="ask" method="post" action="/masuk">
+    <label class="field" for="sandi">Sandi</label>
+    <div class="row"><input id="sandi" name="sandi" type="password" autocomplete="current-password" required autofocus><button class="btn main">Masuk</button></div>
+    <p class="msg" id="salah" role="alert" hidden>Sandinya salah.</p>
+  </form>
+</main>
+<script>document.getElementById("salah").hidden = !location.search.includes("salah")</script>
+</body>
+</html>

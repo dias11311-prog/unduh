@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Unduh</title>
+<meta name="theme-color" content="#eef0ee" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1f2321" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><h1><span class="marked">Unduh</span></h1></header>
+<main>
+  <form id="ask" novalidate>
+    <label class="field" for="link">Link video</label>
+    <div class="row">
+      <input id="link" type="url" inputmode="url" autocomplete="off" placeholder="https://">
+      <button class="btn main" id="check">Cek link</button>
+    </div>
+    <p class="muted wait" id="wait" role="status" hidden>Lagi baca link. Bisa sampai setengah menit.</p>
+    <p class="msg" id="askmsg" role="alert" hidden></p>
+  </form>
+  <section id="found" aria-label="Pilihan unduhan" hidden></section>
+  <section id="work" aria-labelledby="workh" hidden><h2 id="workh">Lagi jalan</h2><div id="joblist"></div></section>
+  <section id="shelf" aria-labelledby="shelfh">
+    <h2 id="shelfh">Hasil</h2>
+    <p class="muted" id="shelfnote" role="status">Memuat daftar.</p>
+    <ul id="files"></ul>
+  </section>
+</main>
+<dialog id="cutter" aria-labelledby="cuth">
+  <form id="bench" novalidate>
+    <div class="top"><h2 id="cuth" tabindex="-1" autofocus>Potong</h2><button type="button" class="btn small" id="close">Tutup</button></div>
+    <p id="cutname"></p>
+    <video id="player" controls playsinline preload="metadata" width="720" height="405"></video>
+    <div class="tape">
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <input type="range" id="a" min="0" step="0.1" aria-label="Titik awal">
+      <input type="range" id="b" min="0" step="0.1" aria-label="Titik akhir">
+    </div>
+    <p class="muted" style="color:var(--bench-muted)" id="wavenote" role="status"></p>
+    <div class="points">
+      <div><label class="field" for="at">Awal</label><input type="text" id="at" autocomplete="off"><button type="button" class="btn small" id="ahere">Pakai posisi putar</button></div>
+      <div><label class="field" for="bt">Akhir</label><input type="text" id="bt" autocomplete="off"><button type="button" class="btn small" id="bhere">Pakai posisi putar</button></div>
+    </div>
+    <p id="length"></p>
+    <fieldset id="outs"><legend class="legend">Simpan sebagai</legend><div class="picks">
+      <label><input type="radio" name="out" value="video">Video MP4</label>
+      <label><input type="radio" name="out" value="audio">MP3</label></div></fieldset>
+    <p class="msg" id="cutmsg" role="alert" hidden></p>
+    <div class="end"><button type="button" class="btn" id="try">Putar potongan</button><button class="btn main" id="docut">Potong</button></div>
+  </form>
+</dialog>
+</body>
+</html>
