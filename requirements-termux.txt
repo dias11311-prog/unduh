@@ -1,0 +1,8 @@
+# Hanya paket Python murni: di Termux, yang lain harus dikompilasi dan sering gagal.
+yt-dlp
+yt-dlp-ejs
+requests
+urllib3
+certifi
+mutagen
+websockets

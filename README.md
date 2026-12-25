@@ -18,15 +18,13 @@ App ini butuh komputer atau server yang menyala. GitHub Pages tidak bisa menjala
 
 **Mac / Linux:** `./mulai.sh --wifi`
 
-**Android tanpa laptop:** pasang Termux dari F-Droid, lalu:
+**Android tanpa laptop:** pasang [Termux dari F-Droid](https://f-droid.org/packages/com.termux/), buka, lalu tempel:
 
 ```
-pkg install git
-git clone <alamat repo ini>
-cd unduh && bash mulai.sh
+curl -fsSL https://raw.githubusercontent.com/dias11311-prog/unduh/main/pasang.sh | bash
 ```
 
-Buka `http://localhost:8787` di Chrome HP itu.
+Setelah itu cukup buka Termux: app jalan sendiri dan browser terbuka di `http://localhost:8787`. Biarkan Termux tetap hidup di latar belakang. Tombol **Simpan** menaruh file di folder Download HP.
 
 Dengan `--wifi`, jendela app menampilkan alamat untuk HP dan sandinya. Pakai hanya di wifi yang dipercaya, karena sambungannya tidak dienkripsi.
 
