@@ -24,7 +24,7 @@ App ini butuh komputer atau server yang menyala. GitHub Pages tidak bisa menjala
 curl -fsSL https://raw.githubusercontent.com/dias11311-prog/unduh/main/pasang.sh | bash
 ```
 
-Setelah itu cukup buka Termux: app jalan sendiri dan browser terbuka di `http://localhost:8787`. Biarkan Termux tetap hidup di latar belakang. Tombol **Simpan** menaruh file di folder Download HP.
+Setelah itu buka Termux dan ketik `unduh`: app menyala dan browser terbuka di `http://localhost:8787`. Matikan dengan Ctrl+C. Biarkan Termux tetap hidup di latar belakang. Tombol **Simpan** menaruh file di folder Download HP.
 
 Dengan `--wifi`, jendela app menampilkan alamat untuk HP dan sandinya. Pakai hanya di wifi yang dipercaya, karena sambungannya tidak dienkripsi.
 

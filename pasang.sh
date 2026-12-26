@@ -20,11 +20,7 @@ pasang() {
   else
     git clone -q --depth 1 https://github.com/dias11311-prog/unduh "$HOME/unduh"
   fi
-  touch "$HOME/.bashrc"
-  if ! grep -q "unduh/mulai.sh" "$HOME/.bashrc"; then
-    printf '\n# Unduh: jalan otomatis tiap Termux dibuka. Hapus baris ini untuk mematikannya.\n[[ $- == *i* ]] && bash "$HOME/unduh/mulai.sh"\n' >> "$HOME/.bashrc"
-  fi
-  echo "Selesai. Lain kali cukup buka Termux."
+  bash "$HOME/unduh/perintah.sh"
   exec bash "$HOME/unduh/mulai.sh"
 }
 pasang

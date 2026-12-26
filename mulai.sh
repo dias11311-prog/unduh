@@ -19,7 +19,12 @@ if [ -n "$TERMUX_VERSION" ]; then
     if curl -s -o /dev/null --max-time 2 "$url"; then termux-open-url "$url"; break; fi
     sleep 0.5
   done) &
-  exec python app.py --jangan-buka "$@"
+  # Ctrl+C mematikan app saja; skrip ini tetap lanjut untuk melepas kunci baterai.
+  trap : INT
+  python app.py --jangan-buka "$@" || true
+  termux-wake-unlock || true
+  echo "Unduh mati. Ketik: unduh   untuk menyalakan lagi."
+  exit 0
 fi
 
 PY=$(command -v python3 || command -v python)
